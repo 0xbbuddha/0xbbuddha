@@ -2,22 +2,28 @@ import requests
 import asciichartpy as ac
 from datetime import date
 
-USERNAME = "PtiteWaguri"
+USERNAME = "ptitewaguri"
 HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+    "User-Agent": "readme-chart-bot/1.0"  # a fake browser UA gets Cloudflare-blocked (403)
 }
 GAME_COUNT = 100
 
 
+def get_json(url):
+    r = requests.get(url, headers=HEADERS)
+    r.raise_for_status()
+    return r.json()
+
+
 def fetch_ratings():
     url = f"https://api.chess.com/pub/player/{USERNAME}/games/archives"
-    archives = requests.get(url, headers=HEADERS).json()["archives"][::-1]
+    archives = get_json(url)["archives"][::-1]
 
     ratings = []
     for archive_url in archives:
         if len(ratings) >= GAME_COUNT:
             break
-        games = requests.get(archive_url, headers=HEADERS).json().get("games", [])
+        games = get_json(archive_url).get("games", [])
         for game in reversed(games):
             if len(ratings) >= GAME_COUNT:
                 break
